@@ -4,6 +4,7 @@ import type { PredictionContext, SpatialPredictionGridResponse } from '../../typ
 import { formatTelemetryAge } from '../../utils/formatters';
 import { StatusPill } from '../ui/Primitives';
 import { SpatialIntelligenceCard } from '../spatial/SpatialIntelligenceCard';
+import { inputProvenance } from '../../utils/inputProvenance';
 
 interface TelemetryMatrixPanelProps {
   context: PredictionContext;
@@ -24,6 +25,7 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
   riskSurface,
 }) => {
   const [showTelemetryDetails, setShowTelemetryDetails] = useState(true);
+  const provenance = inputProvenance(context);
 
   const isStale =
     (context.freshness_state as string) === 'STALE' ||
@@ -32,8 +34,8 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
 
   const isDegraded = !isStale && (context.freshness_state as string) === 'DEGRADED';
   const formattedAge = formatTelemetryAge(context.telemetry_age_minutes);
-  const quality = isStale ? 'STALE' : (context.data_quality || 'GOOD');
-  const qualityTone = isStale ? 'critical' : isDegraded ? 'warn' : 'live';
+  const quality = provenance.verified ? (isStale ? 'STALE' : (context.data_quality || 'GOOD')) : 'UNVERIFIED';
+  const qualityTone = !provenance.verified ? 'neutral' : isStale ? 'critical' : isDegraded ? 'warn' : 'live';
 
   const MISSING = 'MISSING / SENSOR NOT MONITORED';
   const val = (v: number | null | undefined, formatFn: (n: number) => string) =>
@@ -67,8 +69,8 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
     },
   ];
 
-  const varStatus = isStale ? 'STALE' : isDegraded ? 'AGED' : 'GOOD';
-  const varTone = isStale ? 'critical' : isDegraded ? 'warn' : 'live';
+  const varStatus = !provenance.verified ? 'UNVERIFIED' : isStale ? 'STALE' : isDegraded ? 'AGED' : 'GOOD';
+  const varTone = !provenance.verified ? 'neutral' : isStale ? 'critical' : isDegraded ? 'warn' : 'live';
 
   const slope = context.slope;
   const isProneSlope = slope !== null && slope !== undefined && slope >= 30.0 && slope <= 45.0;
@@ -89,7 +91,7 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <Activity className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="t-section text-slate-200 truncate-safe">
-              LIVE TELEMETRY DETAILS (USDA NRCS AWDB)
+              {provenance.label}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -126,7 +128,7 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
                         )}
                       </td>
                       <td className="py-1.5 text-right text-slate-400 tabular-nums whitespace-nowrap">
-                        {r.missing ? '—' : formattedAge}
+                        {r.missing || !provenance.verified ? '—' : formattedAge}
                       </td>
                       <td className="py-1.5 text-right pl-2 whitespace-nowrap">
                         <StatusPill
@@ -142,8 +144,8 @@ export const TelemetryMatrixPanel: React.FC<TelemetryMatrixPanelProps> = ({
             </div>
 
             <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800/80">
-              <span>Source: {context.telemetry_source || (context.domain === 'HIMALAYA' || context.domain === 'INDIA' ? 'Custom CSV Dataset' : 'USDA NRCS AWDB')}</span>
-              <span>Network: {context.domain === 'HIMALAYA' || context.domain === 'INDIA' ? 'CSV Telemetry' : 'SNTL'}</span>
+              <span>Source: {provenance.source}</span>
+              <span>Network: {provenance.verified ? 'SNTL' : 'Not verified'}</span>
             </div>
           </div>
         )}

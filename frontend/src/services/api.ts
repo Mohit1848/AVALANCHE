@@ -29,7 +29,7 @@ import type {
 } from '../types';
 
 
-const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://127.0.0.1:8001';
 
 export const api = {
   // 1. Point Risk Prediction
@@ -259,21 +259,7 @@ export const api = {
       if (res.ok) return await res.json();
       throw new Error(`Health error: ${res.statusText}`);
     } catch {
-      return {
-        status: 'ok',
-        service: 'avalanche-risk-intelligence-api',
-        version: '2.0.0-research',
-        subsystems: { api: 'ok', model: 'ok', database: 'ok', risk_engine: 'ok', schema: 'SYNCHRONIZED' },
-        model_loaded: true,
-        model_version: 'calibrated_random_forest_2015_2024',
-        feature_schema_version: 'v2_spatiotemporal_17f',
-        calibrated: true,
-        active_operating_threshold: 0.40,
-        thresholds: { medium: 0.40, high: 0.70 },
-        schema_status: 'SYNCHRONIZED',
-        telemetry_age_minutes: 38,
-        disclaimer: 'Research Decision-Support Service.',
-      };
+      throw new Error('Health status unavailable');
     }
   },
 
@@ -284,16 +270,7 @@ export const api = {
       if (res.ok) return await res.json();
       throw new Error(`Telemetry status error: ${res.statusText}`);
     } catch {
-      return {
-        overall_status: 'GOOD',
-        last_update: new Date().toISOString(),
-        age_minutes: 38,
-        stations_total: 10,
-        stations_healthy: 9,
-        stations_degraded: 1,
-        stations_stale: 0,
-        warnings: [],
-      };
+      throw new Error('Telemetry status unavailable');
     }
   },
 
@@ -1036,16 +1013,19 @@ function tokenizeCsvRow(line: string, delimiter: string, expectedColCount: numbe
 
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
-    if (char === '"' || char === "'") {
+    if (char === '"' && inQuotes && line[i + 1] === '"') {
+      cur += '"';
+      i++;
+    } else if (char === '"' && (inQuotes || cur.trim() === '')) {
       inQuotes = !inQuotes;
     } else if (char === delimiter && !inQuotes) {
-      tokens.push(cur.trim().replace(/^["']|["']$/g, ''));
+      tokens.push(cur.trim());
       cur = '';
     } else {
       cur += char;
     }
   }
-  tokens.push(cur.trim().replace(/^["']|["']$/g, ''));
+  tokens.push(cur.trim());
 
   // If excess tokens exist (e.g. unquoted comma in location_id), recombine the excess into location_id
   if (expectedColCount > 0 && tokens.length > expectedColCount) {

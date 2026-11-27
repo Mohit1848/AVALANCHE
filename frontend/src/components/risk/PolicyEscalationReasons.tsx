@@ -118,7 +118,7 @@ export const PolicyEscalationReasons: React.FC<PolicyEscalationReasonsProps> = (
                 )
               ) : (
                 <span className="text-[9px] font-mono text-slate-500 shrink-0">
-                  {isResearchDomain ? 'OBSERVED' : 'UNAVAILABLE'}
+                  {isResearchDomain ? 'INPUT' : 'UNAVAILABLE'}
                 </span>
               )}
             </div>

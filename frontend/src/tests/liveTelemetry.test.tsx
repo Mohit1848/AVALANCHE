@@ -2,10 +2,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { RiskAssessmentPanel } from '../components/risk/RiskAssessmentPanel';
 import { Header } from '../components/common/Header';
+import { TelemetryMatrixPanel } from '../components/telemetry/TelemetryMatrixPanel';
+import { DataProvenanceModal } from '../components/provenance/DataProvenanceModal';
 import type { PredictionContext, HealthStatus, TelemetryFreshnessStatus, RiskLevel } from '../types';
 
 describe('Live Colorado SNOTEL / AWDB Telemetry Integration', () => {
   const baseLiveContext: PredictionContext = {
+    input_provenance: 'VERIFIED_TELEMETRY',
     target_id: 'SNTL_335',
     target_name: 'SNOTEL 335: Berthoud Summit',
     target_type: 'STATION',
@@ -70,6 +73,16 @@ describe('Live Colorado SNOTEL / AWDB Telemetry Integration', () => {
     expect(screen.getByText(/TELEMETRY: LIVE • SOURCE: NRCS AWDB/i)).toBeTruthy();
     expect(screen.getByText(/AGE: 25m/i)).toBeTruthy();
     expect(screen.getByText(/ACTIVE PREDICTION/i)).toBeTruthy();
+  });
+
+  it('does not label CSV values as live observations or invent timestamps', () => {
+    const csv: PredictionContext = { ...baseLiveContext, input_provenance: 'CSV', telemetry_source: 'CUSTOM CSV DATASET', telemetry_timestamp: null, last_observation_timestamp: null, telemetry_age_minutes: null };
+    render(<><RiskAssessmentPanel context={csv} onRefresh={vi.fn()} /><TelemetryMatrixPanel context={csv} /><DataProvenanceModal isOpen onClose={vi.fn()} context={csv} /></>);
+    expect(screen.getAllByText('CSV / DEFAULT INPUTS').length).toBe(2);
+    expect(screen.queryByText(/LIVE TELEMETRY DETAILS/i)).toBeNull();
+    expect(screen.queryByText(/TELEMETRY: LIVE/i)).toBeNull();
+    expect(screen.getAllByText(/not verified/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Telemetry Stream Timestamp:/i).parentElement?.textContent).toContain('Unavailable');
   });
 
   it('renders expandable LIVE TELEMETRY DETAILS with exact physical variables', () => {

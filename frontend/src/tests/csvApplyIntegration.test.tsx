@@ -243,7 +243,7 @@ describe('CSV Data Studio -> Operations Console & Map Apply Integration', () => 
     expect(screen.getByText(/Slope: 44°/i)).toBeDefined();
 
     // Research domain banner & reason card
-    expect(screen.getByText(/DATA DOMAIN: HIMALAYAS • SOURCE: CSV DATASET/i)).toBeDefined();
+    expect(screen.getAllByText(/CSV dataset; missing values may use defaults/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/CALIBRATED • RESEARCH ONLY/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/INFERENCE/i).length).toBeGreaterThanOrEqual(1);
 

@@ -18,6 +18,7 @@ import { StatusPill, DataTable, DataRow } from '../ui/Primitives';
 import { CircularRiskGauge } from './CircularRiskGauge';
 import { ModelPolicyComparison } from './ModelPolicyComparison';
 import { PolicyEscalationReasons } from './PolicyEscalationReasons';
+import { inputProvenance } from '../../utils/inputProvenance';
 
 interface RiskAssessmentPanelProps {
   context: PredictionContext;
@@ -73,11 +74,12 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
   const isStale = displayState.kind === 'STALE';
   const isDegraded = !isStale && (context.freshness_state as string) === 'DEGRADED';
   const isResearchDomain = displayState.isResearchDomain;
+  const provenance = inputProvenance(context);
 
-  const rawObsTs = context.telemetry_timestamp || context.last_observation_timestamp || '2026-08-20T08:00:00Z';
+  const rawObsTs = provenance.verified ? (context.telemetry_timestamp || context.last_observation_timestamp || 'Unavailable') : 'Unavailable';
   const formattedObsUtc = rawObsTs.replace('T', ' ').replace(':00Z', ' UTC').replace('Z', ' UTC');
 
-  const quality = isStale ? 'STALE' : (context.data_quality || 'GOOD');
+  const quality = provenance.verified ? (isStale ? 'STALE' : (context.data_quality || 'GOOD')) : 'UNVERIFIED';
   const formattedAge = formatTelemetryAge(context.telemetry_age_minutes);
 
   const qualityTone =
@@ -95,8 +97,8 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
     { label: 'Wind (WSPDV)', value: val(context.wind_speed_mean_24h, (n) => `${n.toFixed(0)} km/h (24h mean)`), missing: context.wind_speed_mean_24h === null || context.wind_speed_mean_24h === undefined },
   ];
 
-  const varStatus = isStale ? 'STALE' : isDegraded ? 'AGED' : 'GOOD';
-  const varTone = isStale ? 'critical' : isDegraded ? 'warn' : 'live';
+  const varStatus = !provenance.verified ? 'UNVERIFIED' : isStale ? 'STALE' : isDegraded ? 'AGED' : 'GOOD';
+  const varTone = !provenance.verified ? 'neutral' : isStale ? 'critical' : isDegraded ? 'warn' : 'live';
 
   return (
     <div className="space-y-3 min-w-0" data-testid="risk-assessment-panel">
@@ -133,7 +135,11 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
         </div>
 
         {/* Telemetry Stream Badge */}
-        {isResearchDomain ? (
+        {!provenance.verified ? (
+          <div className="rounded-lg p-2.5 bg-amber-950/20 border border-amber-500/40 text-xs text-amber-300" data-testid="input-provenance-banner">
+            {provenance.source}. Values are prediction inputs, not verified current observations.
+          </div>
+        ) : isResearchDomain ? (
           <div
             className="rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs bg-cyan-950/30 border border-cyan-500/40 text-cyan-300 motion-fade"
             data-testid="telemetry-research-banner"
@@ -281,7 +287,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <Activity className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="t-section text-slate-200 truncate-safe">
-              LIVE TELEMETRY DETAILS (USDA NRCS AWDB)
+              {provenance.label}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -298,7 +304,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
           <div className="mt-2.5 motion-fade space-y-2">
             <DataTable
               columns={['Variable', 'Value', 'Age', 'Status']}
-              caption="Live telemetry variables with observation age and status"
+              caption={provenance.verified ? 'Live telemetry variables with observation age and status' : 'Prediction inputs; not verified observations'}
               testId="telemetry-table"
             >
               {telemetryRows.map((r) => (
@@ -311,7 +317,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
                     ) : (
                       r.value
                     ),
-                    r.missing ? '—' : formattedAge,
+                    r.missing || !provenance.verified ? '—' : formattedAge,
                     <StatusPill
                       key="s"
                       tone={r.missing ? 'neutral' : (varTone as any)}
@@ -323,7 +329,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
               ))}
             </DataTable>
             <div className="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800">
-              Source: USDA NRCS AWDB • SNOTEL Network
+              Source: {provenance.source}
             </div>
           </div>
         )}
@@ -414,15 +420,15 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
           <div className="mt-2 pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] font-mono text-slate-300 motion-fade">
             <div className="flex justify-between">
               <span className="text-slate-500">Provider:</span>
-              <span className="text-slate-200 font-semibold">USDA NRCS AWDB</span>
+              <span className="text-slate-200 font-semibold">{provenance.source}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Network:</span>
-              <span className="text-slate-200 font-semibold">SNTL</span>
+              <span className="text-slate-200 font-semibold">{provenance.verified ? 'SNTL' : 'Not verified'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Last Sync:</span>
-              <span className="text-slate-200">{context.current_utc}</span>
+              <span className="text-slate-200">Unavailable</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Latest Obs:</span>
@@ -430,7 +436,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Freshness:</span>
-              <span className="text-slate-200">{context.freshness_state} ({formattedAge})</span>
+              <span className="text-slate-200">{provenance.verified ? `${context.freshness_state} (${formattedAge})` : 'Unknown'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Model Gate:</span>
@@ -439,7 +445,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
               </span>
             </div>
             <div className="col-span-full pt-1 text-[10px] text-slate-400 flex justify-between border-t border-slate-800/50 mt-1">
-              <span>Terrain: {context.terrain_source || 'Copernicus 30m DEM'}</span>
+              <span>Terrain: {context.terrain_source || 'Source not verified'}</span>
               <span>Model: {context.prediction?.model_version || (isResearchDomain ? 'research_evaluation_only' : 'colorado_avalanche_rf_v3')}</span>
             </div>
           </div>

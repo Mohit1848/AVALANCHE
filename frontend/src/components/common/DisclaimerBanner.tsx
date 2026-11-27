@@ -9,7 +9,7 @@ interface DisclaimerBannerProps {
 
 export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
   onOpenProvenance,
-  syncTimestamp = '2026-05-15 10:24 UTC',
+  syncTimestamp = 'Unavailable',
   modelVersion = 'Colorado Avalanche RF v3 (Calibrated)',
 }) => {
   return (
@@ -22,9 +22,6 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
         <div className="flex items-start gap-2.5 max-w-xl min-w-0">
           <TriangleAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <div className="font-bold text-amber-300 text-[11px] tracking-wide uppercase">
-              RESEARCH DECISION-SUPPORT SYSTEM
-            </div>
             <p className="text-[11px] text-slate-400 leading-snug wrap-safe">
               Not a certified public avalanche warning system. Model associations are not causal conclusions.
               Always apply professional judgment and follow local avalanche advisories.
@@ -43,7 +40,7 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
             <span className="text-slate-500">Gating: </span>
             <span className="text-emerald-400 font-semibold">MODEL ENABLED</span>
             <span className="text-slate-500"> • Data Policy: </span>
-            <span className="text-slate-200 font-semibold">ZERO FALLBACK</span>
+            <span className="text-slate-200 font-semibold">INPUTS MAY INCLUDE DEFAULTS</span>
           </div>
           <div className="hidden sm:inline text-slate-600">|</div>
           <div>

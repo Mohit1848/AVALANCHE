@@ -43,7 +43,7 @@ export const DatasetContextBar: React.FC<DatasetContextBarProps> = ({
   ] as const;
 
   return (
-    <div className="bg-[#090e18] border-b border-[#1e293b] px-3 sm:px-5 py-2 font-mono text-xs shadow-inner">
+    <div className="dataset-bar border-b border-[#1e293b] px-3 sm:px-5 py-2 font-mono text-xs">
       <div className="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {/* Left: Dataset name and Prev / Next Controls */}
         <div className="flex flex-wrap items-center gap-3 min-w-0">

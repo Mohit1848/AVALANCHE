@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Mountain, Upload, ChevronDown, Check, ShieldCheck } from 'lucide-react';
+import { Mountain, Upload, ChevronDown, Check } from 'lucide-react';
 import type { HealthStatus, TelemetryFreshnessStatus, GeographicDomain } from '../../types';
-import { formatTelemetryAge } from '../../utils/formatters';
-import { NavigationTabs, type TabKey } from './NavigationTabs';
+import type { TabKey } from './NavigationTabs';
 export type { TabKey };
 
 interface HeaderProps {
@@ -14,32 +13,22 @@ interface HeaderProps {
   selectedDomain?: GeographicDomain;
   setSelectedDomain?: (d: GeographicDomain) => void;
   onOpenUploadModal?: () => void;
+  theme?: 'standard' | 'light' | 'dark';
+  onThemeChange?: (theme: 'standard' | 'light' | 'dark') => void;
+  onSignOut?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  health,
-  freshness,
-  activeTab = 'console',
   setActiveTab,
   activePassCount = 8,
   selectedDomain = 'COLORADO',
   setSelectedDomain,
   onOpenUploadModal,
+  theme = 'standard',
+  onThemeChange,
+  onSignOut,
 }) => {
   const [showDomainMenu, setShowDomainMenu] = useState(false);
-
-  const rawFreshness = (freshness?.overall_status ?? '').toUpperCase();
-  const ageMinutes = freshness?.age_minutes ?? 18;
-  const formattedAge = formatTelemetryAge(ageMinutes);
-
-  const isLive = rawFreshness === 'GOOD' || (!rawFreshness && ageMinutes <= 120);
-  const isDegraded = rawFreshness === 'DEGRADED' || (ageMinutes > 120 && ageMinutes <= 360);
-  const isStale = rawFreshness === 'STALE' || ageMinutes > 360;
-
-  const telemetryStatusLabel = isStale ? 'STALE' : isDegraded ? 'DEGRADED' : 'LIVE';
-  const telemetryColor = isStale ? '#ef4444' : isDegraded ? '#f59e0b' : '#10b981';
-
-  const apiOnline = health ? health.status === 'ok' : true;
 
   const handleDomainSelect = (d: GeographicDomain) => {
     if (setSelectedDomain) {
@@ -63,9 +52,6 @@ export const Header: React.FC<HeaderProps> = ({
                 MOUNTAIN RISK INTELLIGENCE
               </h1>
               <span className="sr-only">AVALANCHE RISK INTELLIGENCE</span>
-            </div>
-            <div className="text-[10px] font-mono text-slate-400 tracking-wider uppercase mt-0.5">
-              RESEARCH DECISION-SUPPORT SYSTEM
             </div>
           </div>
         </div>
@@ -121,41 +107,15 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: Telemetry · Source · Health · Upload */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
-          {/* Telemetry Status */}
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-slate-500 uppercase font-bold hidden sm:inline">TELEMETRY</span>
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
-              <span
-                className={`w-2 h-2 rounded-full ${isLive ? 'animate-pulse' : ''}`}
-                style={{ backgroundColor: telemetryColor }}
-              />
-              <span className="font-bold" style={{ color: telemetryColor }}>
-                {telemetryStatusLabel}
-              </span>
-              <span className="text-slate-400 text-[10px] hidden md:inline">
-                • {formattedAge} ago
-              </span>
-            </div>
-          </div>
-
-          {/* Source Status */}
-          <div className="hidden lg:flex items-center gap-2">
-            <span className="text-[10px] text-slate-500 uppercase font-bold">SOURCE</span>
-            <div className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">
-              <span className="font-bold text-slate-200">NRCS AWDB</span>
-              <span className="text-slate-500 text-[10px] ml-1.5">SNTL Network</span>
-            </div>
-          </div>
-
-          {/* System Health */}
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
-            <ShieldCheck className={`w-3.5 h-3.5 ${apiOnline ? 'text-emerald-400' : 'text-red-400'}`} />
-            <span className={`font-bold ${apiOnline ? 'text-emerald-300' : 'text-red-300'}`}>
-              {apiOnline ? 'HEALTHY' : 'OFFLINE'}
-            </span>
-            <span className="text-slate-500 text-[10px] hidden xl:inline">All Systems OK</span>
-          </div>
-
+          <label className="theme-selector">
+            <span>Theme</span>
+            <select aria-label="Choose theme" value={theme} onChange={(event) => onThemeChange?.(event.target.value as 'standard' | 'light' | 'dark')}>
+              <option value="standard">Standard</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          {onSignOut && <button type="button" className="signout-button" onClick={onSignOut}>Sign out</button>}
           {/* Active Pass Count */}
           <div className="text-[11px] text-emerald-400 font-semibold hidden md:inline">
             {activePassCount} Passes Active
@@ -180,11 +140,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. Secondary Navigation Tabs Row (Single Owner) */}
-      <NavigationTabs
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-      />
     </header>
   );
 };

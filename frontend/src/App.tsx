@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Header, type TabKey } from './components/common/Header';
+import { NavigationTabs } from './components/common/NavigationTabs';
 import { DatasetContextBar } from './components/common/DatasetContextBar';
 import { DisclaimerBanner } from './components/common/DisclaimerBanner';
 import { DataProvenanceModal } from './components/provenance/DataProvenanceModal';
 import { ColoradoMap } from './components/map/ColoradoMap';
 import { RiskAssessmentPanel } from './components/risk/RiskAssessmentPanel';
 import { TelemetryMatrixPanel } from './components/telemetry/TelemetryMatrixPanel';
+import { LiveWeatherCard } from './components/weather/LiveWeatherCard';
 import { CustomDataStudio } from './components/custom/CustomDataStudio';
 import { SnowWeatherAnalytics } from './components/analytics/SnowWeatherAnalytics';
 import { SafetyAdvisoriesPanel } from './components/advisories/SafetyAdvisoriesPanel';
@@ -26,7 +28,12 @@ import type {
   GeographicDomain,
 } from './types';
 
-export function App() {
+export function App({ onSignOut }: { onSignOut?: () => void } = {}) {
+  const [theme, setTheme] = useState<'standard' | 'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('avalanche-theme');
+    return saved === 'light' || saved === 'dark' || saved === 'standard' ? saved : 'standard';
+  });
+  useEffect(() => { localStorage.setItem('avalanche-theme', theme); }, [theme]);
   const [activeTab, setActiveTab] = useState<TabKey>('console');
   const [selectedDomain, setSelectedDomain] = useState<GeographicDomain>('COLORADO');
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -77,7 +84,7 @@ export function App() {
     wind_speed_mean_24h: 24.0,
     wind_speed_max_24h: 48.0,
     telemetry_age_minutes: 18,
-    source: 'NRCS_AWDB',
+    source: 'MANUAL_COORDINATE',
   });
 
   // Active ML Prediction State
@@ -167,7 +174,7 @@ export function App() {
           if (records.length > 0) {
             const first = records[0];
             setSelectedLocation({
-              type: 'COORDINATE',
+              type: 'CSV_LOCATION',
               name: first.location_id,
               latitude: first.latitude,
               longitude: first.longitude,
@@ -183,7 +190,7 @@ export function App() {
               temperature_delta_24h: first.temperature_delta_24h ?? -3.0,
               wind_speed_mean_24h: first.wind_speed_mean_24h ?? 24,
               wind_speed_max_24h: first.wind_speed_max_24h ?? 48,
-              telemetry_age_minutes: 18,
+              source: 'CSV_DATASET',
             });
             if (first.prediction) {
               setPrediction(first.prediction);
@@ -324,6 +331,7 @@ export function App() {
   const isResearchDomain = selectedDomain === 'INDIA' || isCsvSource;
 
   const currentContext: PredictionContext = {
+    input_provenance: isCsvSource ? 'CSV' : 'UNVERIFIED',
     target_id: selectedLocation.name,
     target_name: selectedLocation.name,
     target_type: selectedLocation.type === 'STATION' ? 'STATION' : 'COORDINATE',
@@ -345,8 +353,8 @@ export function App() {
     snowfall_72h: selectedLocation.snowfall_72h,
     temperature_delta_24h: selectedLocation.temperature_delta_24h,
     temperature_delta_72h: selectedLocation.temperature_delta_72h ?? null,
-    telemetry_timestamp: new Date().toISOString(),
-    telemetry_age_minutes: isResearchDomain ? 0 : (selectedLocation.telemetry_age_minutes ?? 18),
+    telemetry_timestamp: null,
+    telemetry_age_minutes: null,
     data_quality: isResearchDomain ? 'GOOD' : (prediction?.data_quality ?? 'GOOD'),
     freshness_state: 'GOOD',
     assessment_status: 'CURRENT',
@@ -354,15 +362,18 @@ export function App() {
     suppression_reason: null,
     current_utc: new Date().toISOString(),
     telemetry_status: 'GOOD',
-    last_observation_timestamp: isResearchDomain ? null : new Date().toISOString(),
-    telemetry_source: isResearchDomain ? 'CUSTOM CSV DATASET' : 'USDA NRCS AWDB',
+    last_observation_timestamp: null,
+    telemetry_source: isCsvSource ? 'CUSTOM CSV DATASET' : 'UNVERIFIED INPUTS',
     domain: selectedDomain === 'INDIA' ? 'HIMALAYA' : 'COLORADO',
     prediction: prediction,
     isLoading: isLoadingPrediction,
   };
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-black">
+    <div className={`${theme === 'dark' ? 'dark-dashboard' : 'light-dashboard'} theme-${theme} min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-black`}>
+      <div className="dashboard-video-background" aria-hidden="true">
+        <video autoPlay loop muted playsInline><source src="/intro.mp4" type="video/mp4" /></video>
+      </div>
       {/* 1. Header (Brand Identity + Single Navigation Bar) */}
       <Header
         health={health}
@@ -373,8 +384,14 @@ export function App() {
         selectedDomain={selectedDomain}
         setSelectedDomain={setSelectedDomain}
         onOpenUploadModal={() => setActiveTab('custom-data')}
+        theme={theme}
+        onThemeChange={setTheme}
+        onSignOut={onSignOut}
       />
 
+      <div className="app-workspace">
+      <NavigationTabs activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="app-content">
       {/* 2. Main Views */}
       {activeTab === 'custom-data' ? (
         <main className="flex-1 p-3.5 sm:p-5 min-w-0 max-w-[1920px] mx-auto w-full">
@@ -487,6 +504,7 @@ export function App() {
 
               {/* COLUMN 3: Live Telemetry, Diagnostics & Spatial Intelligence (Right ~28-30%) */}
               <div className="lg:col-span-3 xl:col-span-3 min-w-0 w-full space-y-3">
+                <LiveWeatherCard latitude={selectedLocation.latitude} longitude={selectedLocation.longitude} />
                 <TelemetryMatrixPanel
                   context={currentContext}
                   riskSurface={activeRiskSurface}
@@ -501,8 +519,9 @@ export function App() {
       <DisclaimerBanner
         onOpenProvenance={() => setIsProvenanceModalOpen(true)}
         modelVersion={prediction?.model_version || 'Colorado Avalanche RF v3 (Calibrated)'}
-        syncTimestamp="2026-05-15 10:24 UTC"
       />
+      </div>
+      </div>
 
       {/* 6. Data Provenance Modal */}
       <DataProvenanceModal

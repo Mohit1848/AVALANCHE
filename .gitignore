@@ -16,6 +16,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venv-win/
 venv/
 
 # Node
@@ -27,3 +28,6 @@ build/
 *.log
 *.sqlite
 *.db
+.env
+.env.*
+!.env.example

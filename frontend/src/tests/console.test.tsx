@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { RiskAssessmentPanel } from '../components/risk/RiskAssessmentPanel';
 import { Header } from '../components/common/Header';
+import { NavigationTabs } from '../components/common/NavigationTabs';
 import { ModelResearchPage } from '../components/model/ModelResearchPage';
 import { TerrainPanel } from '../components/terrain/TerrainPanel';
 import { RiskHistoryTimeline } from '../components/history/RiskHistoryTimeline';
@@ -50,6 +51,7 @@ describe('Phase 4 & 5: Mountain Risk Intelligence Console - Verification Suite',
     isLoading = false
   ): PredictionContext {
     return {
+      input_provenance: 'VERIFIED_TELEMETRY',
       target_id: loc.name,
       target_name: loc.name,
       target_type: 'COORDINATE',
@@ -224,11 +226,7 @@ describe('Phase 4 & 5: Mountain Risk Intelligence Console - Verification Suite',
 
   it('5. Renders System Status Header with active pass count', () => {
     render(
-      <Header
-        activeTab="console"
-        setActiveTab={() => {}}
-        activePassCount={8}
-      />
+      <Header activeTab="console" setActiveTab={() => {}} activePassCount={8} />
     );
 
     expect(screen.getByText(/AVALANCHE RISK INTELLIGENCE/i)).toBeDefined();
@@ -560,17 +558,13 @@ describe('Phase 4 & 5: Mountain Risk Intelligence Console - Verification Suite',
 
   it('16. Renders Header with modern operational navigation tabs', () => {
     render(
-      <Header
-        activeTab="console"
-        setActiveTab={() => {}}
-        activePassCount={8}
-      />
+      <NavigationTabs activeTab="console" setActiveTab={() => {}} />
     );
 
-    expect(screen.getByText(/Operations Console/i)).toBeDefined();
-    expect(screen.getByText(/CSV Data Studio/i)).toBeDefined();
-    expect(screen.getByText(/Snow & Weather Analytics/i)).toBeDefined();
-    expect(screen.getByText(/Safety Advisories/i)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Overview' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Your data' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Weather & snow' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Safety' })).toBeDefined();
   });
 });
 

@@ -254,7 +254,7 @@ export const ColoradoMap: React.FC<ColoradoMapProps> = ({
 }) => {
   const isIndia = selectedDomain === 'INDIA';
   const [showLayerMenu, setShowLayerMenu] = useState(false);
-  const [basemapStyle, setBasemapStyle] = useState<BasemapKey>('dark');
+  const [basemapStyle, setBasemapStyle] = useState<BasemapKey>('topo');
   const [layers, setLayers] = useState(layerVisibility);
 
   // Sync external layers with internal state

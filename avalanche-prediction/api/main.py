@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from api.routes import health, prediction, telemetry, model, spatial, geography
+from api.routes import health, prediction, telemetry, model, spatial, geography, weather, auth
 
 app = FastAPI(
     title="Avalanche Risk Intelligence API",
@@ -21,7 +21,8 @@ app = FastAPI(
 # Enable CORS for local web dashboards and research frontends
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[],
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -69,6 +70,8 @@ app.include_router(telemetry.router)
 app.include_router(model.router)
 app.include_router(spatial.router)
 app.include_router(geography.router)
+app.include_router(weather.router)
+app.include_router(auth.router)
 
 
 @app.get("/", tags=["Root"])

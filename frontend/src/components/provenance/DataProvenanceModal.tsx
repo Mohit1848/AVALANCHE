@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Database, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
 import type { PredictionContext } from '../../types';
+import { inputProvenance } from '../../utils/inputProvenance';
 
 interface DataProvenanceModalProps {
   isOpen: boolean;
@@ -15,8 +16,9 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const modelVersion = context?.prediction?.model_version || 'colorado_avalanche_rf_v3';
-  const obsTimestamp = context?.telemetry_timestamp || context?.last_observation_timestamp || '2026-08-20 14:30:00 UTC';
+  const provenance = context ? inputProvenance(context) : null;
+  const modelVersion = context?.prediction?.model_version || 'Unavailable';
+  const obsTimestamp = provenance?.verified ? (context?.telemetry_timestamp || 'Unavailable') : 'Unavailable';
 
   return (
     <div
@@ -37,7 +39,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                 DATA PROVENANCE &amp; SYSTEM GOVERNANCE
               </h3>
               <p className="text-[11px] font-mono text-slate-400">
-                Full cryptographic traceability, model lineage &amp; sensor calibration
+                Available input and model information
               </p>
             </div>
           </div>
@@ -57,14 +59,14 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
               <div className="text-[10px] text-slate-500 uppercase font-bold">DATA PROVIDER</div>
-              <div className="text-slate-200 font-semibold">USDA NRCS AWDB</div>
-              <div className="text-slate-400 text-[11px]">National Water and Climate Center (SNOTEL)</div>
+              <div className="text-slate-200 font-semibold">{provenance?.source || 'Unavailable'}</div>
+              <div className="text-slate-400 text-[11px]">{provenance?.verified ? 'Verified telemetry' : 'Not verified as live observations'}</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
               <div className="text-[10px] text-slate-500 uppercase font-bold">MODEL VERSION &amp; ENGINE</div>
               <div className="text-cyan-300 font-semibold">{modelVersion}</div>
-              <div className="text-slate-400 text-[11px]">Calibrated Random Forest (Sigmoid)</div>
+              <div className="text-slate-400 text-[11px]">As reported by prediction</div>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
@@ -75,8 +77,8 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
 
             <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
               <div className="text-[10px] text-slate-500 uppercase font-bold">DATA INTEGRITY POLICY</div>
-              <div className="text-emerald-400 font-semibold">ZERO FALLBACK INVARIANT</div>
-              <div className="text-slate-400 text-[11px]">No synthetic imputation on live observation failure</div>
+              <div className="text-amber-400 font-semibold">INPUTS MAY INCLUDE DEFAULTS</div>
+              <div className="text-slate-400 text-[11px]">Missing values may be filled with default values.</div>
             </div>
           </div>
 
@@ -84,7 +86,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
             <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs">
               <Lock className="w-3.5 h-3.5 text-cyan-400" />
-              <span>CRYPTOGRAPHIC ATTESTATION &amp; SYNCHRONIZATION</span>
+              <span>OBSERVATION INFORMATION</span>
             </div>
 
             <div className="space-y-1 text-[11px]">
@@ -94,11 +96,11 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">System Model Artifact Hash:</span>
-                <span className="text-slate-300 select-all">SHA256: 8f9b4c2e...7d1a3e90</span>
+                <span className="text-slate-300">Unavailable</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Gating Status:</span>
-                <span className="text-emerald-400 font-semibold">GATED_OPERATIONAL (COLORADO DOMAIN)</span>
+                <span className="text-slate-300">Not verified here</span>
               </div>
             </div>
           </div>

@@ -68,6 +68,7 @@ export interface RuleEvaluationItem {
 }
 
 export interface PredictionContext {
+  input_provenance?: 'CSV' | 'UNVERIFIED' | 'VERIFIED_TELEMETRY';
   target_id: string;
   target_name: string;
   target_type: 'STATION' | 'COORDINATE' | 'ZONE' | 'PEAK' | 'CSV_LOCATION';
