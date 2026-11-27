@@ -461,7 +461,7 @@ body {
 .dark-dashboard { background: #070b12; color: #f8fafc; }
 .light-dashboard, .dark-dashboard { position: relative; isolation: isolate; }
 .dashboard-video-background { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.dashboard-video-background video { width: 100%; height: 100%; object-fit: cover; }
+.dashboard-video-background video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); }
 .dashboard-video-background::after { content: ''; position: absolute; inset: 0; background: rgba(239, 247, 249, .78); }
 .theme-standard .dashboard-video-background::after { background: rgba(231, 242, 244, .72); }
 .theme-dark .dashboard-video-background::after { background: rgba(5, 14, 24, .74); }

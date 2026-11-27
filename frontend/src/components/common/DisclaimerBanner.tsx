@@ -1,5 +1,5 @@
 import React from 'react';
-import { TriangleAlert, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 interface DisclaimerBannerProps {
   onOpenProvenance?: () => void;
@@ -18,17 +18,6 @@ export const DisclaimerBanner: React.FC<DisclaimerBannerProps> = ({
       data-testid="research-disclosure"
     >
       <div className="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        {/* ================= LEFT: RESEARCH WARNING ================= */}
-        <div className="flex items-start gap-2.5 max-w-xl min-w-0">
-          <TriangleAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="text-[11px] text-slate-400 leading-snug wrap-safe">
-              Not a certified public avalanche warning system. Model associations are not causal conclusions.
-              Always apply professional judgment and follow local avalanche advisories.
-            </p>
-          </div>
-        </div>
-
         {/* ================= CENTER: MODEL & GATING METADATA ================= */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
           <div>
