@@ -28,7 +28,7 @@ import type {
   GeographicDomain,
 } from './types';
 
-export function App({ onSignOut }: { onSignOut?: () => void } = {}) {
+export function App({ onSignIn, onSignOut }: { onSignIn?: () => void; onSignOut?: () => void } = {}) {
   const [theme, setTheme] = useState<'standard' | 'light' | 'dark'>(() => {
     const saved = localStorage.getItem('avalanche-theme');
     return saved === 'light' || saved === 'dark' || saved === 'standard' ? saved : 'standard';
@@ -386,6 +386,7 @@ export function App({ onSignOut }: { onSignOut?: () => void } = {}) {
         onOpenUploadModal={() => setActiveTab('custom-data')}
         theme={theme}
         onThemeChange={setTheme}
+        onSignIn={onSignIn}
         onSignOut={onSignOut}
       />
 

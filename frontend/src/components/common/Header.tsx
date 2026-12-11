@@ -16,6 +16,7 @@ interface HeaderProps {
   theme?: 'standard' | 'light' | 'dark';
   onThemeChange?: (theme: 'standard' | 'light' | 'dark') => void;
   onSignOut?: () => void;
+  onSignIn?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -27,6 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
   theme = 'standard',
   onThemeChange,
   onSignOut,
+  onSignIn,
 }) => {
   const [showDomainMenu, setShowDomainMenu] = useState(false);
 
@@ -115,6 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
               <option value="dark">Dark</option>
             </select>
           </label>
+          {onSignIn && <button type="button" className="signout-button" onClick={onSignIn}>Sign in / Sign up</button>}
           {onSignOut && <button type="button" className="signout-button" onClick={onSignOut}>Sign out</button>}
           {/* Active Pass Count */}
           <div className="text-[11px] text-emerald-400 font-semibold hidden md:inline">

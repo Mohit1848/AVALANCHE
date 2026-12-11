@@ -23,4 +23,8 @@
 .auth-note { text-align: center; margin: 23px 0 0; color: #80939c; font-size: 12px; }
 .welcome-loading { color: #315563; font-size: 16px; }
 .signout-button { border: 1px solid #bdcfd8; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.auth-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(8, 25, 35, .65); color: #173746; overflow-y: auto; }
+.auth-overlay .welcome-card { position: relative; max-height: calc(100vh - 40px); overflow-y: auto; }
+.auth-close { position: absolute; top: 18px; right: 18px; color: #58717f; cursor: pointer; padding: 6px; border-radius: 6px; }
+.auth-close:hover { background: #eef4f5; }
 @media (max-width: 500px) { .welcome-card { padding: 26px; } .welcome-card h1 { font-size: 26px; } .skip-intro { right: 16px; bottom: 16px; } }
