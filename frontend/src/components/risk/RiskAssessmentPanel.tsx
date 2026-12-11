@@ -135,7 +135,7 @@ export const RiskAssessmentPanel: React.FC<RiskAssessmentPanelProps> = ({
         </div>
 
         {/* Telemetry Stream Badge */}
-        {!provenance.verified ? (
+        {provenance.csv ? null : !provenance.verified ? (
           <div className="rounded-lg p-2.5 bg-amber-950/20 border border-amber-500/40 text-xs text-amber-300" data-testid="input-provenance-banner">
             {provenance.source}. Values are prediction inputs, not verified current observations.
           </div>
